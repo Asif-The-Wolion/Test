@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Asif National — Teacher OS</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: #334155;
+      --accent-primary: #0d9488;
+      --accent-hover: #14b8a6;
+      --accent-light: rgba(13, 148, 136, 0.15);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #475569;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --info: #3b82f6;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-card: #f1f5f9;
+      --accent-primary: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-light: rgba(13, 148, 136, 0.1);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg-primary); color: var(--text-main); padding-bottom: 75px; min-height: 100vh; display: flex; flex-direction: column; }
+    
+    header { background-color: var(--bg-secondary); border-bottom: 1px solid var(--border-color); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    header h1 { font-size: 1.1rem; font-weight: 700; color: var(--accent-primary); }
+    header .header-sub { font-size: 0.75rem; color: var(--text-muted); }
+    
+    .app-container { padding: 12px; max-width: 800px; margin: 0 auto; width: 100%; flex: 1; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Bottom Nav for Mobile */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-secondary); border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; padding: 6px 0; z-index: 100; overflow-x: auto; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--text-muted); font-size: 0.65rem; font-weight: 500; background: none; border: none; padding: 4px 8px; cursor: pointer; min-width: 50px; }
+    .nav-item svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; margin-bottom: 2px; }
+    .nav-item.active { color: var(--accent-primary); }
+
+    /* UI Components */
+    .card { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px; border: 1px solid var(--border-color); box-shadow: var(--shadow); }
+    .card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; color: var(--text-main); }
+    .card-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; }
+    
+    .grid { display: grid; gap: 10px; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .stat-card { background: var(--bg-card); padding: 10px; border-radius: var(--radius-sm); text-align: center; }
+    .stat-val { font-size: 1.2rem; font-weight: 700; color: var(--accent-primary); }
+    .stat-lbl { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: 600; }
+    .badge-success { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+    .badge-warning { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+    .badge-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+    .badge-info { background: rgba(59, 130, 246, 0.2); color: var(--info); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; background: var(--accent-primary); color: #fff; border: none; padding: 8px 14px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.85rem; cursor: pointer; text-decoration: none; gap: 6px; }
+    .btn-sm { padding: 4px 8px; font-size: 0.75rem; }
+    .btn-secondary { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-block { width: 100%; display: flex; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
+    .form-control { width: 100%; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 10px; border-radius: var(--radius-sm); font-size: 0.85rem; outline: none; }
+    .form-control:focus { border-color: var(--accent-primary); }
+    textarea.form-control { min-height: 60px; resize: vertical; }
+
+    .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; padding: 12px; }
+    .modal.active { display: flex; }
+    .modal-content { background: var(--bg-secondary); width: 100%; max-width: 500px; border-radius: var(--radius-md); max-height: 90vh; overflow-y: auto; border: 1px solid var(--border-color); }
+    .modal-header { padding: 12px 16px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { font-weight: 700; font-size: 1rem; }
+    .modal-body { padding: 16px; }
+    .modal-footer { padding: 12px 16px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 8px; }
+
+    .timeline-item { border-left: 2px solid var(--accent-primary); padding-left: 12px; margin-bottom: 14px; position: relative; cursor: pointer; }
+    .timeline-item::before { content: ''; position: absolute; left: -5px; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-primary); }
+    .timeline-item.rest-block { border-left-color: var(--warning); }
+    .timeline-item.rest-block::before { background: var(--warning); }
+    .timeline-time { font-size: 0.75rem; font-weight: 700; color: var(--accent-hover); }
+    .timeline-title { font-size: 0.9rem; font-weight: 600; margin: 2px 0; }
+    .timeline-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+    .last-class-box { background: var(--accent-light); border-left: 3px solid var(--accent-primary); padding: 8px 10px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-top: 6px; font-size: 0.8rem; }
+    .last-class-box header { background: none; padding: 0; border: none; font-weight: 700; font-size: 0.75rem; color: var(--accent-primary); margin-bottom: 2px; display: block; }
+
+    .search-bar { position: relative; margin-bottom: 12px; }
+    .search-bar input { padding-left: 32px; }
+    .search-bar svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; stroke: var(--text-muted); }
+
+    .tab-nav { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 12px; overflow-x: auto; }
+    .tab-btn { padding: 8px 12px; background: none; border: none; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { color: var(--accent-primary); border-bottom-color: var(--accent-primary); }
+
+    .prayer-status { display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.75rem; margin-bottom: 12px; }
+    .alert-banner { background: rgba(245, 158, 11, 0.15); border: 1px solid var(--warning); color: var(--warning); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.75rem; margin-bottom: 10px; display: none; }
+
+    .progress-bar { height: 6px; background: var(--bg-card); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; background: var(--accent-primary); width: 0%; }
+
+    @media (min-width: 768px) {
+      body { padding-bottom: 0; padding-left: 200px; }
+      .bottom-nav { top: 0; bottom: 0; right: auto; width: 200px; flex-direction: column; justify-content: flex-start; padding-top: 60px; border-top: none; border-right: 1px solid var(--border-color); }
+      .nav-item { flex-direction: row; padding: 12px 16px; font-size: 0.85rem; width: 100%; justify-content: flex-start; gap: 10px; }
+      .nav-item svg { margin-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1 id="brandHeaderTitle">Asif National</h1>
+      <div class="header-sub" id="teacherHeaderName">Md. Asif Khan</div>
+    </div>
+    <div style="text-align: right;">
+      <div style="font-size: 0.75rem; font-weight: 700;" id="hdrBdDate">-- -- ----</div>
+      <div class="header-sub" id="hdrBdDay">---</div>
+    </div>
+  </header>
+
+  <div class="app-container">
+
+    <div class="alert-banner" id="conflictAlert"></div>
+
+    <!-- 1. DASHBOARD SECTION -->
+    <section id="sec-dashboard" class="view-section active">
+      <div class="prayer-status">
+        <div>
+          <div><strong>Maghrib (Rajshahi):</strong> <span id="dashMaghribTime">Loading...</span></div>
+          <div style="font-size: 0.65rem; color: var(--text-muted);" id="dashPrayerStatus">Source: AlAdhan API</div>
+        </div>
+        <button class="btn btn-sm btn-secondary" onclick="app.refreshPrayerTimes()">Refresh</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Today's Overview</span>
+          <span class="badge badge-info" id="dashTotalClasses">0 Classes</span>
+        </div>
+        <div class="grid grid-2" style="margin-top: 8px;">
+          <div class="stat-card">
+            <div class="stat-val" id="dashTeachingHours">0h</div>
+            <div class="stat-lbl">Teaching Time</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="dashActiveStudents">0</div>
+            <div class="stat-lbl">Active Students</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="border-left: 4px solid var(--accent-primary);">
+        <div class="card-subtitle">NEXT CLASS</div>
+        <div id="dashNextClassContent">
+          <div style="color: var(--text-muted); font-size: 0.85rem;">No upcoming class today.</div>
+        </div>
+      </div>
+
+      <div class="grid grid-4" style="margin-bottom: 12px;">
+        <div class="stat-card">
+          <div class="stat-val" id="dashPendingHw">0</div>
+          <div class="stat-lbl">Pending HW</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="dashUpcomingExams">0</div>
+          <div class="stat-lbl">Exams</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="dashUnpaidFees">৳0</div>
+          <div class="stat-lbl">Unpaid Fees</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="dashTasksCount">0</div>
+          <div class="stat-lbl">Tasks</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Quick Tasks</div>
+        <div id="dashTasksList"></div>
+        <button class="btn btn-sm btn-secondary btn-block" style="margin-top: 8px;" onclick="app.openModal('modalTask')">+ Add Task</button>
+      </div>
+    </section>
+
+    <!-- 2. TODAY PAGE -->
+    <section id="sec-today" class="view-section">
+      <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px;">
+        <input type="date" class="form-control" id="todayDatePicker" style="width: auto;" onchange="app.changeDate(this.value)">
+        <button class="btn btn-sm btn-secondary" onclick="app.setDateToday()">Today</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Schedule Timeline</div>
+        <div id="todayTimeline" style="margin-top: 10px;"></div>
+      </div>
+    </section>
+
+    <!-- 3. STUDENTS SECTION -->
+    <section id="sec-students" class="view-section">
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" class="form-control" placeholder="Search students, subjects..." oninput="app.filterStudents(this.value)">
+      </div>
+
+      <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+        <div class="tab-nav" style="margin-bottom:0; border:none;">
+          <button class="tab-btn active" onclick="app.filterStudentType('ALL', this)">All</button>
+          <button class="tab-btn" onclick="app.filterStudentType('PRIVATE', this)">Private</button>
+          <button class="tab-btn" onclick="app.filterStudentType('BATCH', this)">Batch</button>
+          <button class="tab-btn" onclick="app.filterStudentType('MADRASA', this)">Madrasa</button>
+        </div>
+        <button class="btn btn-sm" onclick="app.openModal('modalStudent')">+ New</button>
+      </div>
+
+      <div id="studentsList"></div>
+    </section>
+
+    <!-- 4. CLASSES & RECORDS -->
+    <section id="sec-classes" class="view-section">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="font-size: 1rem;">Class History</h3>
+        <button class="btn btn-sm" onclick="app.openModal('modalRecord')">+ Record Class</button>
+      </div>
+      <div id="classRecordsList"></div>
+    </section>
+
+    <!-- 5. STUDY PLAN & SYLLABUS -->
+    <section id="sec-plan" class="view-section">
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="app.switchSubTab('plan-weekly', this)">Weekly Planner</button>
+        <button class="tab-btn" onclick="app.switchSubTab('plan-syllabus', this)">Syllabus Progress</button>
+      </div>
+
+      <div id="plan-weekly" class="sub-tab-content">
+        <div id="weeklyPlannerList"></div>
+      </div>
+
+      <div id="plan-syllabus" class="sub-tab-content" style="display:none;">
+        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+          <select class="form-control" id="syllabusStudentSelect" onchange="app.renderSyllabus()"></select>
+          <button class="btn btn-sm" onclick="app.openModal('modalSyllabus')">+ Topic</button>
+        </div>
+        <div id="syllabusList"></div>
+      </div>
+    </section>
+
+    <!-- 6. EXAMS SECTION -->
+    <section id="sec-exams" class="view-section">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="font-size: 1rem;">Exams & Tests</h3>
+        <button class="btn btn-sm" onclick="app.openModal('modalExam')">+ Create Test</button>
+      </div>
+      <div id="examsList"></div>
+    </section>
+
+    <!-- 7. FEES SECTION -->
+    <section id="sec-fees" class="view-section">
+      <div class="card">
+        <div class="card-title">Fee Summary</div>
+        <div class="grid grid-3">
+          <div class="stat-card">
+            <div class="stat-val" id="feeExpected">৳0</div>
+            <div class="stat-lbl">Expected</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--success)" id="feeCollected">৳0</div>
+            <div class="stat-lbl">Collected</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--danger)" id="feeDue">৳0</div>
+            <div class="stat-lbl">Due</div>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="font-size: 1rem;">Payment Records</h3>
+        <button class="btn btn-sm" onclick="app.openModal('modalFee')">+ Add Record</button>
+      </div>
+      <div id="feesList"></div>
+    </section>
+
+    <!-- 8. REPORTS SECTION -->
+    <section id="sec-reports" class="view-section">
+      <div class="card">
+        <div class="card-title">Monthly Summary</div>
+        <div id="reportSummary"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Student Reports</div>
+        <select class="form-control" id="reportStudentSelect" onchange="app.renderStudentReport(this.value)">
+          <option value="">-- Select Student --</option>
+        </select>
+        <div id="studentReportOutput" style="margin-top: 12px;"></div>
+      </div>
+    </section>
+
+    <!-- 9. SETTINGS SECTION -->
+    <section id="sec-settings" class="view-section">
+      <div class="card">
+        <div class="card-title">Profile Settings</div>
+        <div class="form-group">
+          <label>Teacher Name</label>
+          <input type="text" class="form-control" id="cfgName">
+        </div>
+        <div class="form-group">
+          <label>Brand Name</label>
+          <input type="text" class="form-control" id="cfgBrand">
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" class="form-control" id="cfgLocation" value="Rajshahi, Bangladesh" readonly>
+        </div>
+        <button class="btn btn-sm" onclick="app.saveProfileSettings()">Save Profile</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Data & Reset</div>
+        <div class="grid grid-2">
+          <button class="btn btn-secondary btn-sm" onclick="app.exportData()">Export Backup</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('importFileInput').click()">Import Backup</button>
+          <input type="file" id="importFileInput" style="display:none" onchange="app.importData(event)">
+        </div>
+        <hr style="border-color:var(--border-color); margin:12px 0;">
+        <div class="grid grid-2">
+          <button class="btn btn-secondary btn-sm" onclick="app.loadDemoData()">Load Demo Data</button>
+          <button class="btn btn-danger btn-sm" onclick="app.resetData()">Reset All Data</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="app.navigate('dashboard', this)">
+      <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" onclick="app.navigate('today', this)">
+      <svg viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Today
+    </button>
+    <button class="nav-item" onclick="app.navigate('students', this)">
+      <svg viewBox="0 0 24 24"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      Students
+    </button>
+    <button class="nav-item" onclick="app.navigate('classes', this)">
+      <svg viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      Classes
+    </button>
+    <button class="nav-item" onclick="app.navigate('plan', this)">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Plan
+    </button>
+    <button class="nav-item" onclick="app.navigate('exams', this)">
+      <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Exams
+    </button>
+    <button class="nav-item" onclick="app.navigate('fees', this)">
+      <svg viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Fees
+    </button>
+    <button class="nav-item" onclick="app.navigate('reports', this)">
+      <svg viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Reports
+    </button>
+    <button class="nav-item" onclick="app.navigate('settings', this)">
+      <svg viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Settings
+    </button>
+  </nav>
+
+  <!-- MODALS -->
+
+  <!-- Student Modal -->
+  <div class="modal" id="modalStudent">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Student / Batch Profile</div>
+        <button class="btn btn-sm btn-secondary" onclick="app.closeModal('modalStudent')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="formStudent" onsubmit="app.saveStudent(event)">
+          <input type="hidden" id="studId">
+          <div class="form-group">
+            <label>Full Name / Batch Title*</label>
+            <input type="text" class="form-control" id="studName" required>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label>Type</label>
+              <select class="form-control" id="studType">
+                <option value="PRIVATE">Private Student</option>
+                <option value="BATCH">Batch</option>
+                <option value="MADRASA">Madrasa Class</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Class Level</label>
+              <input type="text" class="form-control" id="studClass" placeholder="e.g. Class 9">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Subjects (Comma-separated)*</label>
+            <input type="text" class="form-control" id="studSubjects" placeholder="Math, Physics, Chemistry" required>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label>Monthly Fee (৳)</label>
+              <input type="number" class="form-control" id="studFee" value="0">
+            </div>
+            <div class="form-group">
+              <label>Guardian Phone</label>
+              <input type="text" class="form-control" id="studPhone">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="app.closeModal('modalStudent')">Cancel</button>
+            <button type="submit" class="btn">Save Student</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Class Record Modal -->
+  <div class="modal" id="modalRecord">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Record Class Details</div>
+        <button class="btn btn-sm btn-secondary" onclick="app.closeModal('modalRecord')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="formRecord" onsubmit="app.saveClassRecord(event)">
+          <div class="form-group">
+            <label>Student / Group*</label>
+            <select class="form-control" id="recStudent" required onchange="app.onRecordStudentChange(this.value)"></select>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label>Subject*</label>
+              <select class="form-control" id="recSubject" required onchange="app.onRecordSubjectChange()"></select>
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" class="form-control" id="recDate" required>
+            </div>
+          </div>
+
+          <div id="recLastClassHint" class="last-class-box" style="display:none; margin-bottom:12px;"></div>
+
+          <div class="form-group">
+            <label>What was taught / Completed*</label>
+            <textarea class="form-control" id="recTaught" placeholder="Chapter, Exercise, Questions..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Homework Assigned</label>
+            <input type="text" class="form-control" id="recHomework" placeholder="Questions 9-12">
+          </div>
+          <div class="form-group">
+            <label>Next Class Target</label>
+            <input type="text" class="form-control" id="recNextTopic" placeholder="Questions 13-20">
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label>Attendance</label>
+              <select class="form-control" id="recAttendance">
+                <option value="PRESENT">Present</option>
+                <option value="ABSENT">Absent</option>
+                <option value="LATE">Late</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Understanding</label>
+              <select class="form-control" id="recUnderstanding">
+                <option value="GOOD">Good</option>
+                <option value="AVERAGE">Average</option>
+                <option value="WEAK">Needs Focus</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="app.closeModal('modalRecord')">Cancel</button>
+            <button type="submit" class="btn">Save Record</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Modal -->
+  <div class="modal" id="modalTask">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">New Task</div>
+        <button class="btn btn-sm btn-secondary" onclick="app.closeModal('modalTask')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="app.saveTask(event)">
+          <div class="form-group">
+            <label>Task Description</label>
+            <input type="text" class="form-control" id="taskTitle" required>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn">Add Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exam Modal -->
+  <div class="modal" id="modalExam">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Record Exam Result</div>
+        <button class="btn btn-sm btn-secondary" onclick="app.closeModal('modalExam')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="app.saveExam(event)">
+          <div class="form-group">
+            <label>Title / Chapter</label>
+            <input type="text" class="form-control" id="exTitle" placeholder="e.g. Chapter 5 Test" required>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label>Student</label>
+              <select class="form-control" id="exStudent" required></select>
+            </div>
+            <div class="form-group">
+              <label>Subject</label>
+              <input type="text" class="form-control" id="exSubject" required>
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label>Total Marks</label>
+              <input type="number" class="form-control" id="exTotal" value="100" required>
+            </div>
+            <div class="form-group">
+              <label>Obtained Marks</label>
+              <input type="number" class="form-control" id="exObtained" value="0" required>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn">Save Exam</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fee Modal -->
+  <div class="modal" id="modalFee">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Record Payment</div>
+        <button class="btn btn-sm btn-secondary" onclick="app.closeModal('modalFee')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="app.saveFee(event)">
+          <div class="form-group">
+            <label>Student</label>
+            <select class="form-control" id="feeStudent" required onchange="app.onFeeStudentChange(this.value)"></select>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label>Total Monthly Fee</label>
+              <input type="number" class="form-control" id="feeTotal" value="0" required>
+            </div>
+            <div class="form-group">
+              <label>Amount Paid</label>
+              <input type="number" class="form-control" id="feePaid" value="0" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Month / Year</label>
+            <input type="month" class="form-control" id="feeMonth" required>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn">Save Payment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Syllabus Topic Modal -->
+  <div class="modal" id="modalSyllabus">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Add Syllabus Topic</div>
+        <button class="btn btn-sm btn-secondary" onclick="app.closeModal('modalSyllabus')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="app.saveSyllabusTopic(event)">
+          <div class="form-group">
+            <label>Student</label>
+            <select class="form-control" id="sylStudent" required></select>
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <input type="text" class="form-control" id="sylSubject" placeholder="e.g. Physics" required>
+          </div>
+          <div class="form-group">
+            <label>Chapter & Topic</label>
+            <input type="text" class="form-control" id="sylTopic" placeholder="Chapter 1: Vectors" required>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn">Add Topic</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MAIN JS APPLICATION ENGINE -->
+  <script>
+    /**
+     * PRAYER SERVICE - ALADHAN API & LOCALSTORAGE CACHE
+     */
+    const prayerService = {
+      cacheKey: 'asif_os_prayer_cache',
+
+      getCache() {
+        try { return JSON.parse(localStorage.getItem(this.cacheKey)) || {}; }
+        catch { return {}; }
+      },
+
+      setCache(dateStr, data) {
+        const cache = this.getCache();
+        cache[dateStr] = data;
+        localStorage.setItem(this.cacheKey, JSON.stringify(cache));
+      },
+
+      async getMaghribTime(dateStr) {
+        // dateStr format: YYYY-MM-DD
+        const cache = this.getCache();
+        if (cache[dateStr]) {
+          return { maghrib: cache[dateStr].maghrib, source: 'Cache' };
+        }
+
+        try {
+          // Convert YYYY-MM-DD to DD-MM-YYYY for AlAdhan API
+          const parts = dateStr.split('-');
+          const apiDate = `${parts[2]}-${parts[1]}-${parts[0]}`;
+          
+          // AlAdhan Prayer Times API Endpoint for Rajshahi, BD (Method 1 = Karachi/ISNA compatible, standard Asia/Dhaka)
+          const url = `https://api.aladhan.com/v1/timingsByCity/${apiDate}?city=Rajshahi&country=Bangladesh&method=1`;
+          
+          const response = await fetch(url);
+          if (!response.ok) throw new Error("Network response was not ok");
+          const json = await response.json();
+          
+          if (json && json.data && json.data.timings && json.data.timings.Maghrib) {
+            let rawMaghrib = json.data.timings.Maghrib; // HH:MM
+            rawMaghrib = rawMaghrib.split(' ')[0]; // clean extra notation if present
+            
+            const resultData = { maghrib: rawMaghrib, fetchedAt: new Date().toISOString() };
+            this.setCache(dateStr, resultData);
+            return { maghrib: rawMaghrib, source: 'API' };
+          } else {
+            throw new Error("Invalid API format");
+          }
+        } catch (err) {
+          console.warn("Prayer API Fetch Failed:", err);
+          // Check if any previous date cache exists as fallback
+          const allDates = Object.keys(cache);
+          if (allDates.length > 0) {
+            const lastDate = allDates[allDates.length - 1];
+            return { maghrib: cache[lastDate].maghrib, source: 'Saved Cache (Fallback)' };
+          }
+          return { maghrib: null, source: 'Unavailable' };
+        }
+      }
+    };
+
+    /**
+     * MAIN APPLICATION CONTROLLER
+     */
+    const app = {
+      dbKey: 'asif_teacher_os_db_v1',
+      currentDate: '',
+      activeStudentFilter: 'ALL',
+      data: {
+        profile: { name: 'Md. Asif Khan', brand: 'Asif National', location: 'Rajshahi, Bangladesh', timezone: 'Asia/Dhaka' },
+        students: [],
+        classRecords: [],
+        tasks: [],
+        exams: [],
+        fees: [],
+        syllabus: []
+      },
+
+      init() {
+        this.loadData();
+        this.currentDate = this.getTodayBDStr();
+        document.getElementById('todayDatePicker').value = this.currentDate;
+        
+        this.updateHeaderDates();
+        this.refreshPrayerTimes();
+        this.renderAll();
+
+        // Auto check daily tasks reset or dynamic updates
+        setInterval(() => this.updateHeaderDates(), 60000);
+      },
+
+      loadData() {
+        const stored = localStorage.getItem(this.dbKey);
+        if (stored) {
+          try { this.data = JSON.parse(stored); } catch(e) { console.error(e); }
+        }
+        // Ensure initial profile sync
+        document.getElementById('cfgName').value = this.data.profile.name || 'Md. Asif Khan';
+        document.getElementById('cfgBrand').value = this.data.profile.brand || 'Asif National';
+        document.getElementById('brandHeaderTitle').innerText = this.data.profile.brand || 'Asif National';
+        document.getElementById('teacherHeaderName').innerText = this.data.profile.name || 'Md. Asif Khan';
+      },
+
+      saveData() {
+        localStorage.setItem(this.dbKey, JSON.stringify(this.data));
+        this.renderAll();
+      },
+
+      getTodayBDStr() {
+        // Retrieve Bangladesh current date YYYY-MM-DD
+        const d = new Date();
+        const bdTime = new Date(d.toLocaleString("en-US", {timeZone: "Asia/Dhaka"}));
+        const yyyy = bdTime.getFullYear();
+        const mm = String(bdTime.getMonth() + 1).padStart(2, '0');
+        const dd = String(bdTime.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      },
+
+      updateHeaderDates() {
+        const d = new Date();
+        const bdTime = new Date(d.toLocaleString("en-US", {timeZone: "Asia/Dhaka"}));
+        const optionsDate = { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Dhaka' };
+        const optionsDay = { weekday: 'long', timeZone: 'Asia/Dhaka' };
+        document.getElementById('hdrBdDate').innerText = bdTime.toLocaleDateString('en-US', optionsDate);
+        document.getElementById('hdrBdDay').innerText = bdTime.toLocaleDateString('en-US', optionsDay);
+      },
+
+      async refreshPrayerTimes() {
+        const timeEl = document.getElementById('dashMaghribTime');
+        const statusEl = document.getElementById('dashPrayerStatus');
+        timeEl.innerText = "Fetching...";
+
+        const result = await prayerService.getMaghribTime(this.currentDate);
+        if (result.maghrib) {
+          timeEl.innerText = this.format12H(result.maghrib);
+          statusEl.innerText = `Source: ${result.source}`;
+        } else {
+          timeEl.innerText = "Unavailable";
+          statusEl.innerText = "API Offline & No Cache";
+        }
+
+        this.renderScheduleTimeline(result.maghrib);
+      },
+
+      format12H(time24) {
+        if (!time24) return '--:--';
+        let [h, m] = time24.split(':').map(Number);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${String(m).padStart(2, '0')} ${ampm}`;
+      },
+
+      addMinutes(time24, mins) {
+        if (!time24) return '00:00';
+        let [h, m] = time24.split(':').map(Number);
+        const date = new Date(2026, 0, 1, h, m + mins);
+        const resH = String(date.getHours()).padStart(2, '0');
+        const resM = String(date.getMinutes()).padStart(2, '0');
+        return `${resH}:${resM}`;
+      },
+
+      // CORE SCHEDULING LOGIC WITH MAGHRIB & CONFLICT DETECTION
+      getDailySchedule(maghrib24) {
+        const baseSchedule = [
+          { time: "08:00 - 09:00", title: "1st Period: Class 3", sub: "English / Math", type: "MADRASA" },
+          { time: "09:00 - 09:30", title: "Spoken English", sub: "Madrasa", type: "MADRASA" },
+          { time: "09:30 - 09:50", title: "মাশক", sub: "Madrasa", type: "MADRASA" },
+          { time: "09:50 - 10:30", title: "3rd Period: Class 3", sub: "Social Science / Science / GK", type: "MADRASA" },
+          { time: "10:30 - 10:40", title: "Break", sub: "Rest", type: "BREAK" },
+          { time: "10:40 - 11:20", title: "4th Period: Class 2", sub: "Math", type: "MADRASA" },
+          { time: "11:20 - 12:45", title: "5th Period: Kitab Subjects", sub: "Math / Bangla / Science", type: "MADRASA" },
+          { time: "12:45 - 13:00", title: "Return Home", sub: "Transit", type: "BREAK" },
+          { time: "13:00 - 15:56", title: "PROTECTED REST BLOCK", sub: "Personal time / Free", type: "REST" },
+          { time: "16:00 - 17:15", title: "4 o'clock Batch (Class 9)", sub: "English & Math", type: "BATCH", studentName: "4 o'clock Batch" },
+          { time: "17:15 - 18:15", title: "Anika (Class 6)", sub: "All Subjects", type: "PRIVATE", studentName: "Anika" }
+        ];
+
+        // DYNAMIC MAGHRIB-BASED SAFA CALCULATION
+        if (maghrib24) {
+          const safaStart = this.addMinutes(maghrib24, 20);
+          const safaEnd = this.addMinutes(safaStart, 70);
+          
+          baseSchedule.push({
+            time: `${safaStart} - ${safaEnd}`,
+            rawStart: safaStart,
+            rawEnd: safaEnd,
+            title: "Safa (Class 9)",
+            sub: "Physics / Chemistry / Math / English",
+            type: "PRIVATE",
+            studentName: "Safa",
+            isDynamic: true
+          });
+        }
+
+        return baseSchedule;
+      },
+
+      renderScheduleTimeline(maghrib24) {
+        const container = document.getElementById('todayTimeline');
+        container.innerHTML = '';
+        const schedule = this.getDailySchedule(maghrib24);
+        
+        let conflictDetected = false;
+        let conflictMsg = "";
+
+        // Check conflicts (e.g., Safa start before Anika ends at 18:15)
+        const safaItem = schedule.find(s => s.studentName === "Safa");
+        if (safaItem && safaItem.rawStart < "18:15") {
+          conflictDetected = true;
+          conflictMsg = `Schedule Conflict Warning: Maghrib (${this.format12H(maghrib24)}) shifts Safa's start to ${this.format12H(safaItem.rawStart)}, overlapping with Anika's class!`;
+        }
+
+        const alertBox = document.getElementById('conflictAlert');
+        if (conflictDetected) {
+          alertBox.style.display = "block";
+          alertBox.innerText = conflictMsg;
+        } else {
+          alertBox.style.display = "none";
+        }
+
+        schedule.forEach(item => {
+          const div = document.createElement('div');
+          div.className = `timeline-item ${item.type === 'REST' ? 'rest-block' : ''}`;
+          
+          // Format times nicely
+          const times = item.time.split(' - ');
+          const formattedTime = times.length === 2 ? `${this.format12H(times[0])} – ${this.format12H(times[1])}` : item.time;
+
+          // Look up last class memory if applicable
+          let lastClassHtml = '';
+          if (item.studentName) {
+            const lastRec = this.getLastClassRecord(item.studentName);
+            if (lastRec) {
+              lastClassHtml = `
+                <div class="last-class-box">
+                  <header>LAST CLASS MEMORY (${lastRec.subject})</header>
+                  <div><strong>Stopped:</strong> ${lastRec.taught}</div>
+                  <div><strong>HW:</strong> ${lastRec.homework || 'None'}</div>
+                  <div><strong>Next:</strong> ${lastRec.nextTopic || 'None'}</div>
+                </div>
+              `;
+            }
+          }
+
+          div.innerHTML = `
+            <div class="timeline-time">${formattedTime}</div>
+            <div class="timeline-title">${item.title}</div>
+            <div class="timeline-sub">${item.sub}</div>
+            ${lastClassHtml}
+          `;
+
+          if (item.studentName) {
+            div.onclick = () => this.quickOpenRecordModal(item.studentName);
+          }
+
+          container.appendChild(div);
+        });
+
+        this.renderDashboardNextClass(schedule);
+      },
+
+      renderDashboardNextClass(schedule) {
+        const box = document.getElementById('dashNextClassContent');
+        const teachingItems = schedule.filter(s => s.type !== 'REST' && s.type !== 'BREAK');
+        
+        // Find next relevant class (for demo purpose, picking Safa or first teaching block)
+        const safaClass = schedule.find(s => s.studentName === "Safa");
+        const next = safaClass || teachingItems[0];
+
+        if (next) {
+          const lastRec = this.getLastClassRecord(next.studentName || '');
+          box.innerHTML = `
+            <div style="font-size: 1.1rem; font-weight: 700;">${next.title}</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">${next.sub}</div>
+            <div style="font-size: 0.85rem; font-weight: 600; color: var(--accent-primary); margin-top: 4px;">Time: ${next.time}</div>
+            ${lastRec ? `
+              <div class="last-class-box" style="margin-top:8px;">
+                <header>Last Time Stopped At:</header>
+                <div>${lastRec.taught}</div>
+                <div style="margin-top:2px;"><strong>Homework:</strong> ${lastRec.homework}</div>
+              </div>
+            ` : '<div style="font-size:0.75rem; color:var(--text-muted); margin-top:6px;">No previous class records found.</div>'}
+          `;
+        }
+      },
+
+      getLastClassRecord(studentName, subject = null) {
+        const records = this.data.classRecords.filter(r => {
+          const matchStudent = r.studentName.toLowerCase() === studentName.toLowerCase();
+          const matchSubject = subject ? r.subject.toLowerCase() === subject.toLowerCase() : true;
+          return matchStudent && matchSubject;
+        });
+        return records.length > 0 ? records[0] : null; // Already sorted latest first
+      },
+
+      renderAll() {
+        this.renderDashboardStats();
+        this.renderStudentsList();
+        this.renderClassRecords();
+        this.renderExams();
+        this.renderFees();
+        this.renderTasks();
+        this.renderWeeklyPlanner();
+        this.populateDropdowns();
+      },
+
+      renderDashboardStats() {
+        document.getElementById('dashTotalClasses').innerText = `${this.data.classRecords.length} Total Taken`;
+        document.getElementById('dashActiveStudents').innerText = this.data.students.length;
+        document.getElementById('dashPendingHw').innerText = this.data.classRecords.filter(r => r.homework && r.homework.trim() !== '').length;
+        document.getElementById('dashUpcomingExams').innerText = this.data.exams.length;
+        
+        let dueTotal = 0;
+        this.data.students.forEach(s => {
+          const paid = this.data.fees.filter(f => f.studentId === s.id).reduce((acc, f) => acc + Number(f.paid), 0);
+          dueTotal += Math.max(0, (Number(s.fee) || 0) - paid);
+        });
+        document.getElementById('dashUnpaidFees').innerText = `৳${dueTotal}`;
+      },
+
+      // NAVIGATION ENGINE
+      navigate(sectionId, el) {
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        
+        document.getElementById(`sec-${sectionId}`).classList.add('active');
+        if (el) el.classList.add('active');
+      },
+
+      switchSubTab(tabId, el) {
+        const parent = el.parentElement;
+        parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+
+        document.getElementById('plan-weekly').style.display = tabId === 'plan-weekly' ? 'block' : 'none';
+        document.getElementById('plan-syllabus').style.display = tabId === 'plan-syllabus' ? 'block' : 'none';
+      },
+
+      // STUDENT MANAGEMENT
+      saveStudent(e) {
+        e.preventDefault();
+        const id = document.getElementById('studId').value || 'st_' + Date.now();
+        const name = document.getElementById('studName').value;
+        const type = document.getElementById('studType').value;
+        const cls = document.getElementById('studClass').value;
+        const subs = document.getElementById('studSubjects').value.split(',').map(s => s.trim()).filter(Boolean);
+        const fee = Number(document.getElementById('studFee').value) || 0;
+        const phone = document.getElementById('studPhone').value;
+
+        const existingIdx = this.data.students.findIndex(s => s.id === id);
+        const studentObj = { id, name, type, class: cls, subjects: subs, fee, phone };
+
+        if (existingIdx >= 0) this.data.students[existingIdx] = studentObj;
+        else this.data.students.push(studentObj);
+
+        this.saveData();
+        this.closeModal('modalStudent');
+        document.getElementById('formStudent').reset();
+      },
+
+      filterStudentType(type, el) {
+        this.activeStudentFilter = type;
+        if (el) {
+          el.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          el.classList.add('active');
+        }
+        this.renderStudentsList();
+      },
+
+      filterStudents(query) {
+        this.renderStudentsList(query.toLowerCase());
+      },
+
+      renderStudentsList(query = '') {
+        const container = document.getElementById('studentsList');
+        container.innerHTML = '';
+
+        let list = this.data.students;
+        if (this.activeStudentFilter !== 'ALL') {
+          list = list.filter(s => s.type === this.activeStudentFilter);
+        }
+        if (query) {
+          list = list.filter(s => s.name.toLowerCase().includes(query) || s.subjects.some(sub => sub.toLowerCase().includes(query)));
+        }
+
+        if (list.length === 0) {
+          container.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">No students found. Click "+ New" to add.</div>';
+          return;
+        }
+
+        list.forEach(s => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          
+          // Calculate subject progress memory
+          let subjectBadges = s.subjects.map(sub => {
+            const last = this.getLastClassRecord(s.name, sub);
+            return `<span class="badge badge-info" style="margin-right:4px; margin-bottom:4px;">${sub}${last ? ' ✓' : ''}</span>`;
+          }).join('');
+
+          card.innerHTML = `
+            <div class="card-title">
+              <span>${s.name} <small style="font-size:0.75rem; color:var(--text-muted);">(${s.class || 'N/A'})</small></span>
+              <span class="badge badge-success">${s.type}</span>
+            </div>
+            <div style="margin: 6px 0;">${subjectBadges}</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top:6px;">Monthly Fee: ৳${s.fee}</div>
+            <div style="display:flex; justify-outfit:flex-end; gap:6px; margin-top:10px;">
+              <button class="btn btn-sm btn-secondary" onclick="app.quickOpenRecordModal('${s.name}')">+ Record Class</button>
+              <button class="btn btn-sm btn-danger" onclick="app.deleteStudent('${s.id}')">Delete</button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      },
+
+      deleteStudent(id) {
+        if (confirm("Are you sure you want to delete this student record?")) {
+          this.data.students = this.data.students.filter(s => s.id !== id);
+          this.saveData();
+        }
+      },
+
+      // CLASS RECORDS & LAST CLASS MEMORY
+      quickOpenRecordModal(studentName) {
+        this.openModal('modalRecord');
+        const select = document.getElementById('recStudent');
+        select.value = studentName;
+        this.onRecordStudentChange(studentName);
+      },
+
+      onRecordStudentChange(studentName) {
+        const student = this.data.students.find(s => s.name === studentName);
+        const subSelect = document.getElementById('recSubject');
+        subSelect.innerHTML = '';
+        
+        if (student && student.subjects) {
+          student.subjects.forEach(sub => {
+            subSelect.innerHTML += `<option value="${sub}">${sub}</option>`;
+          });
+        } else {
+          subSelect.innerHTML = '<option value="General">General</option>';
+        }
+        this.onRecordSubjectChange();
+      },
+
+      onRecordSubjectChange() {
+        const studentName = document.getElementById('recStudent').value;
+        const subject = document.getElementById('recSubject').value;
+        const hintBox = document.getElementById('recLastClassHint');
+
+        const last = this.getLastClassRecord(studentName, subject);
+        if (last) {
+          hintBox.style.display = 'block';
+          hintBox.innerHTML = `
+            <header>LAST STOPPING POINT (${subject})</header>
+            <div><strong>Taught:</strong> ${last.taught}</div>
+            <div><strong>Homework:</strong> ${last.homework || 'None'}</div>
+            <div><strong>Next Target:</strong> ${last.nextTopic || 'None'}</div>
+          `;
+        } else {
+          hintBox.style.display = 'none';
+        }
+      },
+
+      saveClassRecord(e) {
+        e.preventDefault();
+        const record = {
+          id: 'rec_' + Date.now(),
+          studentName: document.getElementById('recStudent').value,
+          subject: document.getElementById('recSubject').value,
+          date: document.getElementById('recDate').value || this.getTodayBDStr(),
+          taught: document.getElementById('recTaught').value,
+          homework: document.getElementById('recHomework').value,
+          nextTopic: document.getElementById('recNextTopic').value,
+          attendance: document.getElementById('recAttendance').value,
+          understanding: document.getElementById('recUnderstanding').value
+        };
+
+        // Insert at beginning (latest first)
+        this.data.classRecords.unshift(record);
+        this.saveData();
+        this.closeModal('modalRecord');
+        document.getElementById('formRecord').reset();
+      },
+
+      renderClassRecords() {
+        const container = document.getElementById('classRecordsList');
+        container.innerHTML = '';
+
+        if (this.data.classRecords.length === 0) {
+          container.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">No class records saved yet.</div>';
+          return;
+        }
+
+        this.data.classRecords.forEach(r => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-title">
+              <span>${r.studentName} — <small style="color:var(--accent-primary);">${r.subject}</small></span>
+              <span class="badge badge-info">${r.date}</span>
+            </div>
+            <div style="font-size:0.85rem; margin-bottom:6px;"><strong>Taught:</strong> ${r.taught}</div>
+            ${r.homework ? `<div style="font-size:0.8rem; color:var(--warning);"><strong>Homework:</strong> ${r.homework}</div>` : ''}
+            ${r.nextTopic ? `<div style="font-size:0.8rem; color:var(--accent-hover);"><strong>Next Topic:</strong> ${r.nextTopic}</div>` : ''}
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:0.75rem; color:var(--text-muted);">
+              <span>Status: ${r.attendance}</span>
+              <button class="btn btn-sm btn-danger" onclick="app.deleteRecord('${r.id}')">Delete</button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      },
+
+      deleteRecord(id) {
+        if (confirm("Delete this class record?")) {
+          this.data.classRecords = this.data.classRecords.filter(r => r.id !== id);
+          this.saveData();
+        }
+      },
+
+      // TASKS
+      saveTask(e) {
+        e.preventDefault();
+        const title = document.getElementById('taskTitle').value;
+        this.data.tasks.push({ id: 't_' + Date.now(), title, done: false });
+        this.saveData();
+        this.closeModal('modalTask');
+        document.getElementById('taskTitle').value = '';
+      },
+
+      toggleTask(id) {
+        const task = this.data.tasks.find(t => t.id === id);
+        if (task) {
+          task.done = !task.done;
+          this.saveData();
+        }
+      },
+
+      renderTasks() {
+        const container = document.getElementById('dashTasksList');
+        container.innerHTML = '';
+        document.getElementById('dashTasksCount').innerText = this.data.tasks.filter(t => !t.done).length;
+
+        if (this.data.tasks.length === 0) {
+          container.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted);">No pending personal tasks.</div>';
+          return;
+        }
+
+        this.data.tasks.forEach(t => {
+          const div = document.createElement('div');
+          div.style.cssText = "display:flex; align-items:center; justify-content:space-between; padding:4px 0; font-size:0.85rem;";
+          div.innerHTML = `
+            <span style="${t.done ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onclick="app.toggleTask('${t.id}')"> ${t.title}
+            </span>
+            <button style="background:none; border:none; color:var(--danger); cursor:pointer;" onclick="app.deleteTask('${t.id}')">✕</button>
+          `;
+          container.appendChild(div);
+        });
+      },
+
+      deleteTask(id) {
+        this.data.tasks = this.data.tasks.filter(t => t.id !== id);
+        this.saveData();
+      },
+
+      // EXAMS & MARKS
+      saveExam(e) {
+        e.preventDefault();
+        const student = document.getElementById('exStudent').value;
+        const title = document.getElementById('exTitle').value;
+        const subject = document.getElementById('exSubject').value;
+        const total = Number(document.getElementById('exTotal').value) || 100;
+        const obtained = Number(document.getElementById('exObtained').value) || 0;
+        const pct = Math.round((obtained / total) * 100);
+
+        this.data.exams.unshift({ id: 'ex_' + Date.now(), student, title, subject, total, obtained, pct });
+        this.saveData();
+        this.closeModal('modalExam');
+      },
+
+      renderExams() {
+        const container = document.getElementById('examsList');
+        container.innerHTML = '';
+
+        if (this.data.exams.length === 0) {
+          container.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">No exam records created.</div>';
+          return;
+        }
+
+        this.data.exams.forEach(ex => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-title">
+              <span>${ex.student} — ${ex.title}</span>
+              <span class="badge ${ex.pct >= 80 ? 'badge-success' : ex.pct >= 50 ? 'badge-warning' : 'badge-danger'}">${ex.pct}%</span>
+            </div>
+            <div style="font-size:0.85rem; color:var(--text-muted);">Subject: ${ex.subject}</div>
+            <div style="font-size:0.9rem; font-weight:700; margin-top:4px;">Score: ${ex.obtained} / ${ex.total}</div>
+          `;
+          container.appendChild(card);
+        });
+      },
+
+      // FEES
+      saveFee(e) {
+        e.preventDefault();
+        const studentId = document.getElementById('feeStudent').value;
+        const student = this.data.students.find(s => s.id === studentId);
+        const total = Number(document.getElementById('feeTotal').value);
+        const paid = Number(document.getElementById('feePaid').value);
+        const month = document.getElementById('feeMonth').value;
+
+        this.data.fees.unshift({ id: 'f_' + Date.now(), studentId, studentName: student ? student.name : 'Unknown', total, paid, month });
+        this.saveData();
+        this.closeModal('modalFee');
+      },
+
+      onFeeStudentChange(studentId) {
+        const student = this.data.students.find(s => s.id === studentId);
+        if (student) {
+          document.getElementById('feeTotal').value = student.fee || 0;
+          document.getElementById('feePaid').value = student.fee || 0;
+        }
+      },
+
+      renderFees() {
+        const container = document.getElementById('feesList');
+        container.innerHTML = '';
+
+        let exp = 0, col = 0;
+        this.data.students.forEach(s => exp += Number(s.fee) || 0);
+        this.data.fees.forEach(f => col += Number(f.paid) || 0);
+
+        document.getElementById('feeExpected').innerText = `৳${exp}`;
+        document.getElementById('feeCollected').innerText = `৳${col}`;
+        document.getElementById('feeDue').innerText = `৳${Math.max(0, exp - col)}`;
+
+        if (this.data.fees.length === 0) {
+          container.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">No payment records logged.</div>';
+          return;
+        }
+
+        this.data.fees.forEach(f => {
+          const due = f.total - f.paid;
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-title">
+              <span>${f.studentName} <small style="color:var(--text-muted);">(${f.month})</small></span>
+              <span class="badge ${due <= 0 ? 'badge-success' : 'badge-warning'}">${due <= 0 ? 'PAID' : 'PARTIAL/DUE'}</span>
+            </div>
+            <div style="font-size:0.85rem;">Paid: <strong>৳${f.paid}</strong> / Total: ৳${f.total}</div>
+            ${due > 0 ? `<div style="font-size:0.8rem; color:var(--danger); margin-top:2px;">Due: ৳${due}</div>` : ''}
+          `;
+          container.appendChild(card);
+        });
+      },
+
+      // WEEKLY PLANNER & SYLLABUS
+      renderWeeklyPlanner() {
+        const container = document.getElementById('weeklyPlannerList');
+        container.innerHTML = '';
+        const days = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+        days.forEach(day => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-title" style="color:var(--accent-primary);">${day}</div>
+            <div style="font-size:0.8rem; color:var(--text-muted);">Routine automatically follows master timetable and prayer calculation.</div>
+          `;
+          container.appendChild(card);
+        });
+      },
+
+      saveSyllabusTopic(e) {
+        e.preventDefault();
+        const studentName = document.getElementById('sylStudent').value;
+        const subject = document.getElementById('sylSubject').value;
+        const topic = document.getElementById('sylTopic').value;
+
+        this.data.syllabus.push({ id: 'syl_' + Date.now(), studentName, subject, topic, status: 'In Progress' });
+        this.saveData();
+        this.closeModal('modalSyllabus');
+        this.renderSyllabus();
+      },
+
+      renderSyllabus() {
+        const container = document.getElementById('syllabusList');
+        const selectedStudent = document.getElementById('syllabusStudentSelect').value;
+        container.innerHTML = '';
+
+        const list = this.data.syllabus.filter(s => !selectedStudent || s.studentName === selectedStudent);
+        if (list.length === 0) {
+          container.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">No syllabus topics added.</div>';
+          return;
+        }
+
+        list.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-title">
+              <span>${item.topic}</span>
+              <span class="badge badge-info">${item.subject}</span>
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">${item.studentName}</div>
+          `;
+          container.appendChild(card);
+        });
+      },
+
+      // REPORTS
+      renderStudentReport(studentName) {
+        const out = document.getElementById('studentReportOutput');
+        if (!studentName) { out.innerHTML = ''; return; }
+
+        const student = this.data.students.find(s => s.name === studentName);
+        const records = this.data.classRecords.filter(r => r.studentName === studentName);
+        const exams = this.data.exams.filter(e => e.student === studentName);
+
+        out.innerHTML = `
+          <div style="font-weight:700; font-size:1rem; margin-bottom:6px;">${student.name} (${student.type})</div>
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">Total Classes Taken: ${records.length}</div>
+          
+          <h4 style="font-size:0.85rem; margin-bottom:4px;">Recent Exam Performances:</h4>
+          ${exams.length ? exams.map(e => `<div style="font-size:0.8rem;">• ${e.title}: ${e.obtained}/${e.total} (${e.pct}%)</div>`).join('') : '<div style="font-size:0.8rem; color:var(--text-muted);">No exams recorded.</div>'}
+        `;
+      },
+
+      // DROPDOWNS POPULATION HELPERS
+      populateDropdowns() {
+        const studSelects = ['recStudent', 'exStudent', 'feeStudent', 'sylStudent', 'reportStudentSelect', 'syllabusStudentSelect'];
+        studSelects.forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const currVal = el.value;
+          el.innerHTML = id.includes('Select') ? '<option value="">-- All Students --</option>' : '';
+          this.data.students.forEach(s => {
+            el.innerHTML += `<option value="${s.name}">${s.name} (${s.class || s.type})</option>`;
+          });
+          if (currVal) el.value = currVal;
+        });
+
+        // Trigger subject population for record modal if open
+        const firstStudent = document.getElementById('recStudent').value;
+        if (firstStudent) this.onRecordStudentChange(firstStudent);
+      },
+
+      // PROFILE & BACKUP / DEMO DATA
+      saveProfileSettings() {
+        this.data.profile.name = document.getElementById('cfgName').value;
+        this.data.profile.brand = document.getElementById('cfgBrand').value;
+        this.saveData();
+        alert("Profile settings updated!");
+      },
+
+      loadDemoData() {
+        if (!confirm("Load default demo data? This will append Safa, Anika, and 4 o'clock batch.")) return;
+
+        this.data.students = [
+          { id: 'st_1', name: "4 o'clock Batch", type: 'BATCH', class: 'Class 9', subjects: ['English', 'Math'], fee: 4000, phone: '' },
+          { id: 'st_2', name: 'Anika', type: 'PRIVATE', class: 'Class 6', subjects: ['All Subjects'], fee: 2500, phone: '01700000000' },
+          { id: 'st_3', name: 'Safa', type: 'PRIVATE', class: 'Class 9', subjects: ['Physics', 'Chemistry', 'Biology', 'Math', 'English 1st', 'English 2nd'], fee: 5000, phone: '01800000000' }
+        ];
+
+        this.data.classRecords = [
+          {
+            id: 'rec_demo1',
+            studentName: 'Safa',
+            subject: 'Math',
+            date: this.getTodayBDStr(),
+            taught: 'Chapter 5 → Exercise 5.2 → Questions 1–8',
+            homework: 'Questions 9–12',
+            nextTopic: 'Questions 13–20',
+            attendance: 'PRESENT',
+            understanding: 'GOOD'
+          }
+        ];
+
+        this.saveData();
+        alert("Demo data loaded successfully!");
+      },
+
+      exportData() {
+        const blob = new Blob([JSON.stringify(this.data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Asif_Teacher_OS_Backup_${this.getTodayBDStr()}.json`;
+        a.click();
+      },
+
+      importData(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const imported = JSON.parse(evt.target.result);
+            if (imported && imported.students) {
+              this.data = imported;
+              this.saveData();
+              alert("Data backup restored successfully!");
+            } else {
+              alert("Invalid JSON data format.");
+            }
+          } catch(err) {
+            alert("Error reading file.");
+          }
+        };
+        reader.readAsText(file);
+      },
+
+      resetData() {
+        if (confirm("WARNING: Are you sure you want to clear ALL data? This action cannot be undone.")) {
+          localStorage.removeItem(this.dbKey);
+          location.reload();
+        }
+      },
+
+      setDateToday() {
+        this.currentDate = this.getTodayBDStr();
+        document.getElementById('todayDatePicker').value = this.currentDate;
+        this.refreshPrayerTimes();
+      },
+
+      changeDate(val) {
+        if (val) {
+          this.currentDate = val;
+          this.refreshPrayerTimes();
+        }
+      },
+
+      // MODAL HELPERS
+      openModal(id) { document.getElementById(id).classList.add('active'); },
+      closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    };
+
+    // Initialize application on window ready
+    window.addEventListener('DOMContentLoaded', () => app.init());
+  </script>
+</body>
+</html>
